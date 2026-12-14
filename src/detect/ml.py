@@ -21,18 +21,21 @@ FEATURES = [
 ]
 
 
-def compute_zscore_magnitude(df_features: pd.DataFrame) -> pd.Series:
+def compute_zscore_details(df_features: pd.DataFrame) -> tuple[pd.Series, pd.Series]:
     mean = df_features.mean(axis=0)
     std = df_features.std(axis=0, ddof=0).replace(0.0, np.nan)
     z_df = ((df_features - mean) / std).abs().fillna(0.0)
-    return z_df.max(axis=1).round(4)
+    max_z = z_df.max(axis=1).round(4)
+    top_feat = z_df.idxmax(axis=1).where(max_z > 0, "none")
+    return max_z, top_feat
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Tier 2 detector scaffold with z-score magnitude and Isolation Forest (no hardcoded thresholds or labels)."
+        description="Tier 2 detector with z-score attribution and Isolation Forest (no hardcoded thresholds or labels)."
     )
     parser.add_argument("--input", type=str, default=DEFAULT_CSV, help="Path to telemetry CSV")
+    parser.add_argument("--out", type=str, default=None, help="Optional output CSV path")
     args = parser.parse_args()
 
     csv_path = Path(args.input)
@@ -41,7 +44,9 @@ def main() -> None:
     available_features = [col for col in FEATURES if col in df.columns]
     clean_df = df[available_features].fillna(0.0)
 
-    df["max_abs_zscore"] = compute_zscore_magnitude(clean_df)
+    max_z, top_feat = compute_zscore_details(clean_df)
+    df["max_abs_zscore"] = max_z
+    df["top_deviating_feature"] = top_feat
 
     scaler = RobustScaler()
     scaled_features = scaler.fit_transform(clean_df)
@@ -53,9 +58,15 @@ def main() -> None:
     df["anomaly_score"] = scores.round(4)
     df["detected_state"] = ["outlier" if p == -1 else "baseline" for p in preds]
 
-    out_path = csv_path.with_name(f"{csv_path.stem}_ml.csv")
+    out_path = Path(args.out) if args.out else csv_path.with_name(f"{csv_path.stem}_ml.csv")
+    out_path.parent.mkdir(parents=True, exist_ok=True)
     df.to_csv(out_path, index=False)
-    print(f"Analyzed {len(df)} rows | Outliers: {(df['detected_state'] == 'outlier').sum()} | Saved: {out_path}")
+
+    outliers = df[df["detected_state"] == "outlier"]
+    print(f"Analyzed {len(df)} rows | Outliers: {len(outliers)} | Saved: {out_path}")
+    if not outliers.empty:
+        cols = [c for c in ["timestamp", "top_deviating_feature", "max_abs_zscore", "anomaly_score"] if c in df.columns]
+        print(outliers[cols].to_string(index=False))
 
 
 if __name__ == "__main__":
