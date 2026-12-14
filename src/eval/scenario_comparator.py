@@ -1,7 +1,7 @@
 import argparse
 import json
 from pathlib import Path
-from summarize import summarize_ml_run
+from run_summarizer import summarize_ml_run
 
 
 def main() -> None:

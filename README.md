@@ -11,7 +11,7 @@
   - `src/eval/anomaly_signal_agreement.py`: Evaluates agreement between `IsolationForest` outliers and empirical upper-quantile z-score samples.
 
 ## Documentation
-- [Unsupervised Anomaly Detection Methodology](docs/unsupervised_anomaly_detection_methodology.md)
+- [Unsupervised Anomaly Detection Methodology](docs/unsupervised_anomaly_detector_architecture.md)
 - [Experimental Evaluation Report (360-Sample Runs)](docs/testbed_experimental_evaluation_360s.md)
 - [System Architecture](docs/architecture.md)
 
