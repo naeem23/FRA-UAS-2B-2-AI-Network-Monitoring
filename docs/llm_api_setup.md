@@ -1,31 +1,36 @@
-# LLM API Account, Spend Limit, and `.env` Setup (Issue #13)
+# LLM API Environment Configuration (Issue #13)
 
-This guide documents how to configure a zero-cost (Free Tier) LLM API key safely for the **FRA-UAS Mobile Computing (WiSe 2026/27) - Group 2: AI Network Monitoring** project without exposing credentials in Git.
+This guide describes how to set up and validate the LLM API configuration locally using a `.env` file while keeping all sensitive credentials excluded from version control.
 
-## 1. Create a Free-Tier LLM API Account & Enforce a `$0.00` Monthly Spend Limit
+## 1. Account & Spend Limit Preparation
 
-1. **Create a Free-Tier API Key (no credit card / billing required):**
-   - Open [Google AI Studio](https://aistudio.google.com) and sign in with a standard Google account.
-   - Accept the starter-tier terms to generate a free Gemini API key (`Default Gemini Project`).
-   - Do **not** attach a Cloud Billing account so the project stays strictly on the **Free Tier** (`$0.00 / month` hard cap — requests are rate-limited rather than billed).
-   - *(Alternative)* If using a paid provider (e.g., OpenAI or OpenRouter), set a hard monthly spend limit (`$5.00 USD/month`) and enable 50%/80% usage alerts in the billing dashboard before generating a key.
+1. Obtain an API key from your selected LLM provider.
+2. Configure a monthly spend limit in the provider dashboard (e.g., `$5.00/month` or `$0.00` for zero-cost tiers) to prevent unexpected usage charges.
 
-## 2. Store the Key Locally in `.env`
+## 2. Local `.env` Configuration
 
-1. From the repository root, copy `.env.example` to a local `.env` file:
+1. From the repository root, create a local `.env` file from the provided template:
    `cp .env.example .env`
-2. Edit `.env` locally and paste your API key (keep `LLM_MONTHLY_BUDGET_USD=0.00` for free-tier usage):
-   - `LLM_PROVIDER=gemini`
-   - `LLM_MODEL=gemini-4-hydrogen`
-   - `LLM_API_KEY=AQ.your_secret_key_here`
-   - `GEMINI_API_KEY=AQ.your_secret_key_here`
-   - `LLM_MONTHLY_BUDGET_USD=0.00`
-3. **Secret protection:** `.env` and `.env.*` (except `!.env.example`) are ignored by `.gitignore`. Never commit `.env` or paste real keys into issues, pull requests, or logs.
+2. Open `.env` and populate the required environment variables:
+   - `LLM_PROVIDER`: Name of the LLM service provider.
+   - `LLM_MODEL`: Target model identifier used by the prototype.
+   - `LLM_API_KEY`: Your private API key (never share or commit this value).
+   - `LLM_MAX_TOKENS`: Maximum output token limit per request.
+   - `LLM_TEMPERATURE`: Sampling temperature for response consistency.
+   - `LLM_TIMEOUT_SECONDS`: Network request timeout threshold in seconds.
+   - `LLM_MONTHLY_BUDGET_USD`: Configured monthly spend cap matching your account limit.
 
-## 3. Clean-Clone Verification
+## 3. Repository Security & Secret Exclusion
 
-A fresh clone of this repository runs out-of-the-box using only the Python 3 standard library:
+- `.env` and `.env.*` patterns are explicitly excluded in `.gitignore`, while `.env.example` remains tracked with placeholder values only.
+- Do not hardcode API keys in source files, tests, logs, or pull request descriptions.
+- Before pushing changes, verify with `git status` that `.env` does not appear as an untracked or modified file.
 
-1. Run `python3 src/config/llm_env.py` directly on the clean clone (`MODE=TEMPLATE_OR_OFFLINE_SAFE`).
-2. Copy `.env.example` to `.env` and add your API key.
-3. Run `python3 src/config/llm_env.py --require-live-key` (`MODE=LIVE_API_CONFIGURED`, with automatic secret masking).
+## 4. Configuration Validation & Clean-Clone Behavior
+
+The configuration loader (`src/config/llm_env.py`) uses only the Python standard library and works directly after a fresh repository clone without requiring extra dependencies:
+
+1. **Template / Clean-Clone Check:**
+   Run `python3 src/config/llm_env.py` to confirm that `.env.example` loads cleanly in `TEMPLATE_OR_OFFLINE_SAFE` mode without throwing missing-file errors.
+2. **Live `.env` Validation:**
+   Run `python3 src/config/llm_env.py --require-live-key` after filling in `.env` to confirm that a valid key is detected (`MODE=LIVE_API_CONFIGURED`) while automatically masking the secret in console output.
