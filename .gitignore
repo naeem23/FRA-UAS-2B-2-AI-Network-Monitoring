@@ -1,0 +1,19 @@
+# Environment secrets (never commit real API keys)
+.env
+.env.*
+!.env.example
+
+# Python & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+
+# OS & editor artifacts
+.DS_Store
+*.swp
+*~
