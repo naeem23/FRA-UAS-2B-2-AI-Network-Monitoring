@@ -1,0 +1,184 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+2 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+3 0 obj
+<< /Type /Pages /Kids [5 0 R 7 0 R 9 0 R 11 0 R 13 0 R 15 0 R] /Count 6 >>
+endobj
+4 0 obj
+<< /Length 405 >>
+stream
+BT
+/F2 24 Tf 50 535 Td (AI Agents for Autonomous Network Monitoring) Tj
+ET
+0.2 0.45 0.75 RG 2 w 50 515 m 742 515 l S
+BT
+/F1 15 Tf 60 460 Td (FRA-UAS Mobile Computing Seminar \(WiSe 2026/27\)) Tj
+ET
+BT
+/F1 15 Tf 60 418 Td (Group 2: Open5GS + UERANSIM AI Network Monitoring) Tj
+ET
+BT
+/F1 15 Tf 60 376 Td (Architecture, Tool Calling, 5G Monitoring & Guardrails) Tj
+ET
+BT
+/F1 11 Tf 685 28 Td (Slide 1/6) Tj
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 792 612] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 4 0 R >>
+endobj
+6 0 obj
+<< /Length 421 >>
+stream
+BT
+/F2 24 Tf 50 535 Td (1. What Are AI Agents?) Tj
+ET
+0.2 0.45 0.75 RG 2 w 50 515 m 742 515 l S
+BT
+/F1 15 Tf 60 460 Td (- LLM-powered systems that observe, plan, call tools, and iterate) Tj
+ET
+BT
+/F1 15 Tf 60 418 Td (- Go beyond single-turn chat by interacting with external tools) Tj
+ET
+BT
+/F1 15 Tf 60 376 Td (- Follow structured loops: Observe -> Reason -> Act -> Verify) Tj
+ET
+BT
+/F1 11 Tf 685 28 Td (Slide 2/6) Tj
+ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 792 612] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 6 0 R >>
+endobj
+8 0 obj
+<< /Length 510 >>
+stream
+BT
+/F2 24 Tf 50 535 Td (2. Core Agent Components) Tj
+ET
+0.2 0.45 0.75 RG 2 w 50 515 m 742 515 l S
+BT
+/F1 15 Tf 60 460 Td (- Perception: Consumes alerts, logs, metrics, and operator input) Tj
+ET
+BT
+/F1 15 Tf 60 418 Td (- Reasoning & Planning: Breaks goals into steps \(e.g., ReAct\)) Tj
+ET
+BT
+/F1 15 Tf 60 376 Td (- Tool Calling: Executes structured functions/APIs reliably) Tj
+ET
+BT
+/F1 15 Tf 60 334 Td (- Memory: Tracks active incident context and runbook notes) Tj
+ET
+BT
+/F1 11 Tf 685 28 Td (Slide 3/6) Tj
+ET
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 792 612] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 8 0 R >>
+endobj
+10 0 obj
+<< /Length 413 >>
+stream
+BT
+/F2 24 Tf 50 535 Td (3. 5G Core Monitoring Use Case) Tj
+ET
+0.2 0.45 0.75 RG 2 w 50 515 m 742 515 l S
+BT
+/F1 15 Tf 60 460 Td (- Webhook alerts on anomalies \(e.g., UPF high CPU or restarts\)) Tj
+ET
+BT
+/F1 15 Tf 60 418 Td (- Agent inspects container logs, stats, and lifecycle events) Tj
+ET
+BT
+/F1 15 Tf 60 376 Td (- Summarizes correlated signals for faster triage) Tj
+ET
+BT
+/F1 11 Tf 685 28 Td (Slide 4/6) Tj
+ET
+endstream
+endobj
+11 0 obj
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 792 612] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 10 0 R >>
+endobj
+12 0 obj
+<< /Length 406 >>
+stream
+BT
+/F2 24 Tf 50 535 Td (4. Safety, Cost & Guardrails) Tj
+ET
+0.2 0.45 0.75 RG 2 w 50 515 m 742 515 l S
+BT
+/F1 15 Tf 60 460 Td (- Human-in-the-loop approval before disruptive actions) Tj
+ET
+BT
+/F1 15 Tf 60 418 Td (- Bounded steps and budgets prevent loops and surprise costs) Tj
+ET
+BT
+/F1 15 Tf 60 376 Td (- Secrets stay in local .env and are excluded from Git) Tj
+ET
+BT
+/F1 11 Tf 685 28 Td (Slide 5/6) Tj
+ET
+endstream
+endobj
+13 0 obj
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 792 612] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 12 0 R >>
+endobj
+14 0 obj
+<< /Length 375 >>
+stream
+BT
+/F2 24 Tf 50 535 Td (5. Summary & References) Tj
+ET
+0.2 0.45 0.75 RG 2 w 50 515 m 742 515 l S
+BT
+/F1 15 Tf 60 460 Td (- Grounded tool use reduces guesswork during troubleshooting) Tj
+ET
+BT
+/F1 15 Tf 60 418 Td (- Handout: docs/ai_agents_handout.md) Tj
+ET
+BT
+/F1 15 Tf 60 376 Td (- Bibliography: docs/ai_agents_bibliography.md) Tj
+ET
+BT
+/F1 11 Tf 685 28 Td (Slide 6/6) Tj
+ET
+endstream
+endobj
+15 0 obj
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 792 612] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 14 0 R >>
+endobj
+16 0 obj
+<< /Type /Catalog /Pages 3 0 R >>
+endobj
+xref
+0 17
+0000000000 65535 f 
+0000000009 00000 n 
+0000000079 00000 n 
+0000000154 00000 n 
+0000000244 00000 n 
+0000000700 00000 n 
+0000000836 00000 n 
+0000001308 00000 n 
+0000001444 00000 n 
+0000002005 00000 n 
+0000002141 00000 n 
+0000002606 00000 n 
+0000002744 00000 n 
+0000003202 00000 n 
+0000003340 00000 n 
+0000003767 00000 n 
+0000003905 00000 n 
+trailer
+<< /Size 17 /Root 16 0 R >>
+startxref
+3955
+%%EOF
