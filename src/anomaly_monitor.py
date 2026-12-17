@@ -137,7 +137,23 @@ def main():
     print("\n--- Detection Comparison ---")
     print_metrics("Rule-Based", df["ground_truth"], df["rule_pred"])
     print_metrics("IsolationForest (AI)", df["ground_truth"], df["ai_pred"])
+    anomaly_found = bool((df["rule_pred"] == "anomaly").any() or (df["ai_pred"] == "anomaly").any())
+    diag = attach_cluster_diagnosis(anomaly_found)
+    if diag is not None:
+        print(f"\n[Cluster Diagnosis] Restarting containers: {diag.get('restarting_count', 0)}")
 
+
+
+
+
+def attach_cluster_diagnosis(anomaly_detected: bool, tail: int = 8) -> dict | None:
+    if not anomaly_detected:
+        return None
+    try:
+        from src.agent.monitor_agent import diagnose_cluster
+        return diagnose_cluster(tail=tail)
+    except Exception as exc:
+        return {"error": str(exc)}
 
 if __name__ == "__main__":
     main()
