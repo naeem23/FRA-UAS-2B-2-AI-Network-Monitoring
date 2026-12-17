@@ -1,55 +1,92 @@
 import json
 from typing import Any
+from src.agent.monitor_agent import diagnose_cluster
+from src.tools.docker_inspector import get_container_logs, list_containers
 
-# Example tool (function) that an LLM can invoke via structured arguments
-def get_container_status(container_name: str) -> dict[str, Any]:
-    simulated_states = {
-        "amf": {"status": "running", "cpu_pct": 12.4, "restarts": 0},
-        "upf": {"status": "degraded", "cpu_pct": 89.2, "restarts": 3},
-        "smf": {"status": "running", "cpu_pct": 18.1, "restarts": 0},
-    }
+def get_container_status(container_name: str, tail: int = 6) -> dict[str, Any]:
+    containers = list_containers()
+    matched = next(
+        (c for c in containers if c.get("name", "").lower() == container_name.lower()),
+        None,
+    )
+    if matched is None:
+        return {
+            "container": container_name,
+            "found": False,
+            "status": "not_found",
+        }
+    logs_info = get_container_logs(matched["name"], tail=tail)
+    recent_errors = [
+        line for line in logs_info.get("logs", [])
+        if any(k in line for k in ("ERROR", "WARNING", "Failed"))
+    ][-3:]
     return {
-        "container": container_name,
-        **simulated_states.get(container_name.lower(), {"status": "unknown", "cpu_pct": 0.0, "restarts": 0}),
+        "container": matched["name"],
+        "found": True,
+        "status": matched["status"],
+        "recent_errors": recent_errors,
     }
 
-# JSON schema sent to the LLM describing available tools
+def diagnose_5g_cluster(tail: int = 10) -> dict[str, Any]:
+    return diagnose_cluster(tail=tail)
+
 TOOLS = [
     {
         "type": "function",
         "function": {
             "name": "get_container_status",
-            "description": "Retrieve current runtime status and CPU usage for a 5G core container.",
+            "description": "Read-only runtime status and recent error/warning logs for a 5G core or RAN container.",
             "parameters": {
                 "type": "object",
                 "properties": {
                     "container_name": {
                         "type": "string",
-                        "description": "Name of the container (e.g., amf, smf, upf).",
-                    }
+                        "description": "Name of the container (e.g., pcf, udr, upf, amf, smf, db).",
+                    },
+                    "tail": {
+                        "type": "integer",
+                        "description": "Number of recent log lines to inspect (default 6).",
+                    },
                 },
                 "required": ["container_name"],
             },
         },
-    }
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "diagnose_5g_cluster",
+            "description": "Read-only cluster-wide diagnosis identifying unhealthy/restarting containers and shared root causes.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "tail": {
+                        "type": "integer",
+                        "description": "Number of log lines per restarting container to inspect (default 10).",
+                    }
+                },
+                "required": [],
+            },
+        },
+    },
 ]
 
-DISPATCH = {"get_container_status": get_container_status}
+DISPATCH: dict[str, Any] = {
+    "get_container_status": get_container_status,
+    "diagnose_5g_cluster": diagnose_5g_cluster,
+}
 
 def simulate_tool_call_cycle(container_name: str) -> dict[str, Any]:
-    # 1. Model selects tool and outputs structured arguments
     llm_tool_call = {
         "name": "get_container_status",
         "arguments": {"container_name": container_name},
     }
-    # 2. Application executes the local Python function
     tool_fn = DISPATCH[llm_tool_call["name"]]
     tool_result = tool_fn(**llm_tool_call["arguments"])
-    # 3. Result is returned to the model for the final natural-language answer
     return {
         "tool_call": llm_tool_call,
         "tool_result": tool_result,
     }
 
 if __name__ == "__main__":
-    print(json.dumps(simulate_tool_call_cycle("upf"), indent=2))
+    print(json.dumps(simulate_tool_call_cycle("pcf"), indent=2))
