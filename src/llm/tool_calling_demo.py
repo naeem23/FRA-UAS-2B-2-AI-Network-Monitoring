@@ -76,13 +76,29 @@ DISPATCH: dict[str, Any] = {
     "diagnose_5g_cluster": diagnose_5g_cluster,
 }
 
+def execute_tool_call(tool_call: dict[str, Any]) -> dict[str, Any]:
+    name = tool_call.get("name", "")
+    args = tool_call.get("arguments") or {}
+    if not isinstance(args, dict):
+        return {"error": "invalid_arguments", "detail": "arguments must be a dict"}
+    tool_fn = DISPATCH.get(name)
+    if tool_fn is None:
+        return {
+            "error": "unsupported_tool",
+            "tool": name,
+            "available_tools": sorted(DISPATCH.keys()),
+        }
+    try:
+        return tool_fn(**args)
+    except TypeError as exc:
+        return {"error": "invalid_tool_arguments", "tool": name, "detail": str(exc)}
+
 def simulate_tool_call_cycle(container_name: str) -> dict[str, Any]:
     llm_tool_call = {
         "name": "get_container_status",
         "arguments": {"container_name": container_name},
     }
-    tool_fn = DISPATCH[llm_tool_call["name"]]
-    tool_result = tool_fn(**llm_tool_call["arguments"])
+    tool_result = execute_tool_call(llm_tool_call)
     return {
         "tool_call": llm_tool_call,
         "tool_result": tool_result,
