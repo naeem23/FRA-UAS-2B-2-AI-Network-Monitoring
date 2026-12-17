@@ -3,7 +3,19 @@ from typing import Any
 from src.agent.monitor_agent import diagnose_cluster
 from src.tools.docker_inspector import get_container_logs, list_containers
 
+def _normalize_tail(tail: Any, default: int = 10, max_tail: int = 100) -> int:
+    if tail is None:
+        return default
+    if isinstance(tail, bool) or not isinstance(tail, int):
+        raise ValueError("tail must be an integer")
+    if tail < 1:
+        return 1
+    return min(tail, max_tail)
+
 def get_container_status(container_name: str, tail: int = 6) -> dict[str, Any]:
+    if not isinstance(container_name, str) or not container_name.strip():
+        return {"container": container_name, "found": False, "status": "invalid_name"}
+    safe_tail = _normalize_tail(tail, default=6, max_tail=100)
     containers = list_containers()
     matched = next(
         (c for c in containers if c.get("name", "").lower() == container_name.lower()),
@@ -15,7 +27,7 @@ def get_container_status(container_name: str, tail: int = 6) -> dict[str, Any]:
             "found": False,
             "status": "not_found",
         }
-    logs_info = get_container_logs(matched["name"], tail=tail)
+    logs_info = get_container_logs(matched["name"], tail=safe_tail)
     recent_errors = [
         line for line in logs_info.get("logs", [])
         if any(k in line for k in ("ERROR", "WARNING", "Failed"))
@@ -28,7 +40,7 @@ def get_container_status(container_name: str, tail: int = 6) -> dict[str, Any]:
     }
 
 def diagnose_5g_cluster(tail: int = 10) -> dict[str, Any]:
-    return diagnose_cluster(tail=tail)
+    return diagnose_cluster(tail=_normalize_tail(tail, default=10, max_tail=100))
 
 TOOLS = [
     {
@@ -90,7 +102,7 @@ def execute_tool_call(tool_call: dict[str, Any]) -> dict[str, Any]:
         }
     try:
         return tool_fn(**args)
-    except TypeError as exc:
+    except (TypeError, ValueError) as exc:
         return {"error": "invalid_tool_arguments", "tool": name, "detail": str(exc)}
 
 def simulate_tool_call_cycle(container_name: str) -> dict[str, Any]:
