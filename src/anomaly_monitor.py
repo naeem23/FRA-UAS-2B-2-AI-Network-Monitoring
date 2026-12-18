@@ -140,7 +140,12 @@ def main():
     anomaly_found = bool((df["rule_pred"] == "anomaly").any() or (df["ai_pred"] == "anomaly").any())
     diag = attach_cluster_diagnosis(anomaly_found)
     if diag is not None:
-        print(f"\n[Cluster Diagnosis] Restarting containers: {diag.get('restarting_count', 0)}")
+        if "error" in diag:
+            print(f"\n[Cluster Diagnosis] Error: {diag['error']}")
+        else:
+            print(f"\n[Cluster Diagnosis] Restarting containers: {diag.get('restarting_count', 0)}")
+            for item in diag.get("shared_root_causes", []):
+                print(f"  - Shared root cause ({item.get('affected_count', 0)} containers): {item.get('root_cause')}")
 
 
 
@@ -149,9 +154,13 @@ def main():
 def attach_cluster_diagnosis(anomaly_detected: bool, tail: int = 8) -> dict | None:
     if not anomaly_detected:
         return None
+    if isinstance(tail, bool) or not isinstance(tail, int):
+        safe_tail = 8
+    else:
+        safe_tail = max(1, min(tail, 100))
     try:
         from src.agent.monitor_agent import diagnose_cluster
-        return diagnose_cluster(tail=tail)
+        return diagnose_cluster(tail=safe_tail)
     except Exception as exc:
         return {"error": str(exc)}
 

@@ -62,5 +62,16 @@ class TestWebhookAndGuardrails(unittest.TestCase):
         self.assertIn("get_container_status", out["available_tools"])
 
 
+
+    def test_attach_cluster_diagnosis_respects_flag_and_clamps_tail(self) -> None:
+        from src.anomaly_monitor import attach_cluster_diagnosis
+
+        self.assertIsNone(attach_cluster_diagnosis(False))
+        with patch("src.agent.monitor_agent.diagnose_cluster", return_value={"restarting_count": 0}) as mock_diag:
+            res = attach_cluster_diagnosis(True, tail=-10)
+        self.assertEqual(res, {"restarting_count": 0})
+        mock_diag.assert_called_once_with(tail=1)
+
+
 if __name__ == "__main__":
     unittest.main()
