@@ -106,5 +106,29 @@ class TestWebhookAndGuardrails(unittest.TestCase):
         self.assertIn("timed out", listed[0]["error"])
 
 
+
+    def test_execute_tool_calls_handles_malformed_and_valid_calls(self) -> None:
+        from src.llm.tool_calling_demo import execute_tool_call, execute_tool_calls
+
+        malformed = execute_tool_call("not-a-dict")
+        self.assertEqual(malformed["error"], "invalid_tool_call")
+
+        bad_tail = execute_tool_call(
+            {"name": "get_container_status", "arguments": {"container_name": "pcf", "tail": True}}
+        )
+        self.assertEqual(bad_tail["error"], "invalid_tool_arguments")
+
+        with patch("src.llm.tool_calling_demo.diagnose_cluster", return_value={"restarting_count": 1}):
+            batch = execute_tool_calls(
+                [
+                    {"name": "diagnose_5g_cluster", "arguments": {"tail": 5}},
+                    {"name": "unknown_tool", "arguments": {}},
+                ]
+            )
+        self.assertEqual(len(batch), 2)
+        self.assertEqual(batch[0]["restarting_count"], 1)
+        self.assertEqual(batch[1]["error"], "unsupported_tool")
+
+
 if __name__ == "__main__":
     unittest.main()
