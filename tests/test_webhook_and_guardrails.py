@@ -73,5 +73,38 @@ class TestWebhookAndGuardrails(unittest.TestCase):
         mock_diag.assert_called_once_with(tail=1)
 
 
+
+    def test_get_container_logs_strips_ansi_and_clamps_tail(self) -> None:
+        from types import SimpleNamespace
+        from src.tools.docker_inspector import get_container_logs
+
+        fake_proc = SimpleNamespace(
+            returncode=0,
+            stdout="\x1b[31mERROR line 1\x1b[0m\n\nNORMAL line 2\n",
+            stderr="",
+        )
+        with patch("src.tools.docker_inspector.subprocess.run", return_value=fake_proc) as mock_run:
+            res = get_container_logs("pcf", tail=9999)
+
+        self.assertTrue(res["ok"])
+        self.assertEqual(res["tail"], 500)
+        self.assertEqual(res["logs"], ["ERROR line 1", "NORMAL line 2"])
+        mock_run.assert_called_once()
+        self.assertEqual(mock_run.call_args[0][0], ["docker", "logs", "--tail", "500", "pcf"])
+
+    def test_get_container_logs_rejects_empty_name_and_list_handles_timeout(self) -> None:
+        import subprocess
+        from src.tools.docker_inspector import get_container_logs, list_containers
+
+        bad = get_container_logs("   ", tail=10)
+        self.assertFalse(bad["ok"])
+        self.assertIn("error", bad)
+
+        with patch("src.tools.docker_inspector.subprocess.run", side_effect=subprocess.TimeoutExpired(cmd="docker", timeout=1)):
+            listed = list_containers(timeout_sec=1.0)
+        self.assertEqual(len(listed), 1)
+        self.assertIn("timed out", listed[0]["error"])
+
+
 if __name__ == "__main__":
     unittest.main()
