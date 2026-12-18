@@ -130,5 +130,26 @@ class TestWebhookAndGuardrails(unittest.TestCase):
         self.assertEqual(batch[1]["error"], "unsupported_tool")
 
 
+
+    def test_webhook_normalizes_alertmanager_batch_payload(self) -> None:
+        from src.webhook.app import handle_webhook_event
+
+        payload = {
+            "alerts": [
+                {
+                    "status": "firing",
+                    "labels": {"alertname": "HighUpfLatency", "severity": "critical"},
+                },
+                {"status": "firing", "labels": {"alertname": "HighUpfLatency"}},
+            ]
+        }
+        res = handle_webhook_event(payload, include_diagnosis=False)
+        self.assertTrue(res["received"])
+        self.assertEqual(res["event"]["alertname"], "HighUpfLatency")
+        self.assertEqual(res["event"]["severity"], "critical")
+        self.assertEqual(res["event"]["status"], "firing")
+        self.assertEqual(res["event"]["alerts_count"], 2)
+
+
 if __name__ == "__main__":
     unittest.main()
