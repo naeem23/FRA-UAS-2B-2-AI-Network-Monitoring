@@ -27,3 +27,23 @@
 - Between UPF (10.33.33.12) and the internet, the source address is translated to the host address 10.100.43.172.
 - Capturing on `any` shows each packet twice (bridge + veth). Wireshark's "no response found" is a false alarm from this.
 - Files: `results/wireshark/ueransim-ping-gtp.pcapng` (filtered), `results/screenshots/ping-icmp-in-gtp.png`.
+
+
+### Registration and PDU session setup capture (good case)
+- Procedure: Wireshark on `any`, then `docker compose ... up -d`, then `docker restart ue`, stop after about 15 s.
+- The capture contains two complete rounds, with the same sequence each time:
+  - Round 1 (t≈4.2 s): first UE start after `compose up`.
+  - Round 2 (t≈12.9 s): UE restart via `docker restart ue`.
+- NGAP/NAS order in each round:
+  1. Registration request (InitialUEMessage)
+  2. Authentication request / response
+  3. Security mode command / complete
+  4. Registration accept (InitialContextSetup)
+  5. Registration complete
+  6. PDU session establishment request (PSI 1, inside UL NAS Transport)
+  7. Configuration update command
+  8. PDU session establishment accept (PSI 1, inside DL NAS Transport + PDUSessionResourceSetup)
+- Also in the capture: NGSetup request/response at t≈1.6 s (gNB connects to the AMF at start).
+- In round 2, the AMF sends a UEContextRelease right after Security mode complete. This is the AMF releasing the old context of the same UE. It is normal and not a fault, and the monitor must not report it as one.
+- Core logs for the same time (with timestamps, last 30 min): `results/measurements/{amf,smf,ue}-registration-success.log`. The AMF log shows 2 x "Registration complete".
+- Files: `results/wireshark/ueransim-registration-success.pcapng`.
