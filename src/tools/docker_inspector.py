@@ -1,5 +1,3 @@
-"""Read-only Docker inspection helpers for 5G core and RAN containers."""
-
 import json
 import re
 import subprocess
@@ -12,19 +10,17 @@ DEFAULT_TIMEOUT_SEC = 10.0
 
 
 def strip_ansi(text: str) -> str:
-    """Remove ANSI terminal escape sequences from text."""
     return ANSI_RE.sub("", text)
 
 
 def _normalize_tail(tail: Any, default: int = DEFAULT_TAIL, max_tail: int = MAX_TAIL) -> int:
-    """Normalize log tail line count into a safe positive integer range."""
+    # bool is a subclass of int in Python, so reject it explicitly
     if isinstance(tail, bool) or not isinstance(tail, int):
         return default
     return max(1, min(tail, max_tail))
 
 
 def list_containers(timeout_sec: float = DEFAULT_TIMEOUT_SEC) -> list[dict[str, str]]:
-    """Return container name and status pairs via read-only `docker ps -a`."""
     cmd = ["docker", "ps", "-a", "--format", "{{.Names}}|{{.Status}}"]
     try:
         proc = subprocess.run(
@@ -55,7 +51,6 @@ def get_container_logs(
     tail: int = DEFAULT_TAIL,
     timeout_sec: float = DEFAULT_TIMEOUT_SEC,
 ) -> dict[str, Any]:
-    """Fetch sanitized tail log lines for a single container."""
     clean_name = container_name.strip() if isinstance(container_name, str) else ""
     safe_tail = _normalize_tail(tail)
     if not clean_name:

@@ -1,5 +1,3 @@
-"""Guarded read-only tool-calling demo for 5G core and cluster diagnostics."""
-
 import json
 from typing import Any
 
@@ -10,7 +8,6 @@ ERROR_KEYWORDS = ("ERROR", "WARNING", "Failed")
 
 
 def _normalize_tail(tail: Any, default: int = 10, max_tail: int = 100) -> int:
-    """Normalize tail count into [1, max_tail] and reject booleans or non-ints."""
     if tail is None:
         return default
     if isinstance(tail, bool) or not isinstance(tail, int):
@@ -21,7 +18,6 @@ def _normalize_tail(tail: Any, default: int = 10, max_tail: int = 100) -> int:
 
 
 def get_container_status(container_name: str, tail: int = 6) -> dict[str, Any]:
-    """Return runtime status and recent error/warning lines for a container."""
     if not isinstance(container_name, str) or not container_name.strip():
         return {"container": container_name, "found": False, "status": "invalid_name"}
 
@@ -60,7 +56,6 @@ def get_container_status(container_name: str, tail: int = 6) -> dict[str, Any]:
 
 
 def diagnose_5g_cluster(tail: int = 10) -> dict[str, Any]:
-    """Run read-only cluster-wide diagnosis with normalized tail lines."""
     return diagnose_cluster(tail=_normalize_tail(tail, default=10, max_tail=100))
 
 
@@ -69,17 +64,17 @@ TOOLS = [
         "type": "function",
         "function": {
             "name": "get_container_status",
-            "description": "Read-only runtime status and recent error/warning logs for a 5G core or RAN container.",
+            "description": "Check runtime status and recent error/warning logs for a container.",
             "parameters": {
                 "type": "object",
                 "properties": {
                     "container_name": {
                         "type": "string",
-                        "description": "Name of the container (e.g., pcf, udr, upf, amf, smf, db).",
+                        "description": "Container name (e.g. pcf, udr, upf, amf, smf, db).",
                     },
                     "tail": {
                         "type": "integer",
-                        "description": "Number of recent log lines to inspect (default 6).",
+                        "description": "Number of recent log lines to check (default 6).",
                     },
                 },
                 "required": ["container_name"],
@@ -90,13 +85,13 @@ TOOLS = [
         "type": "function",
         "function": {
             "name": "diagnose_5g_cluster",
-            "description": "Read-only cluster-wide diagnosis identifying unhealthy/restarting containers and shared root causes.",
+            "description": "Check restarting containers and shared root causes across the cluster.",
             "parameters": {
                 "type": "object",
                 "properties": {
                     "tail": {
                         "type": "integer",
-                        "description": "Number of log lines per restarting container to inspect (default 10).",
+                        "description": "Log lines per restarting container (default 10).",
                     }
                 },
                 "required": [],
@@ -112,7 +107,6 @@ DISPATCH: dict[str, Any] = {
 
 
 def execute_tool_call(tool_call: Any) -> dict[str, Any]:
-    """Validate and dispatch a single tool call through the allow-list."""
     if not isinstance(tool_call, dict):
         return {"error": "invalid_tool_call", "detail": "tool_call must be a dict"}
 
@@ -141,14 +135,12 @@ def execute_tool_call(tool_call: Any) -> dict[str, Any]:
 
 
 def execute_tool_calls(tool_calls: list[Any]) -> list[dict[str, Any]]:
-    """Execute a sequence of tool calls safely and return each result."""
     if not isinstance(tool_calls, list):
         return [{"error": "invalid_tool_calls", "detail": "tool_calls must be a list"}]
     return [execute_tool_call(call) for call in tool_calls]
 
 
 def simulate_tool_call_cycle(container_name: str) -> dict[str, Any]:
-    """Simulate a single tool-call request and result cycle."""
     llm_tool_call = {
         "name": "get_container_status",
         "arguments": {"container_name": container_name},

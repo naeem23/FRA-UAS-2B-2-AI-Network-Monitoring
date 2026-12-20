@@ -1,5 +1,3 @@
-"""Webhook receiver for 5G telemetry alerts and guarded cluster diagnosis."""
-
 from datetime import datetime, timezone
 from typing import Any
 
@@ -7,12 +5,11 @@ from src.agent.monitor_agent import diagnose_cluster
 
 try:
     from fastapi import FastAPI
-except ImportError:  # Allows standalone Python checks without FastAPI installed
+except ImportError:
     FastAPI = None  # type: ignore[assignment,misc]
 
 
 def _extract_event_summary(payload: dict[str, Any]) -> dict[str, Any]:
-    """Normalize flat or Alertmanager-style alert payloads into a compact summary."""
     alerts = payload.get("alerts")
     first_alert = alerts[0] if isinstance(alerts, list) and alerts and isinstance(alerts[0], dict) else {}
 
@@ -35,7 +32,6 @@ def _extract_event_summary(payload: dict[str, Any]) -> dict[str, Any]:
 
 
 def handle_webhook_event(payload: dict[str, Any], include_diagnosis: bool = True) -> dict[str, Any]:
-    """Process an incoming alert payload and optionally attach cluster diagnosis."""
     safe_payload = payload if isinstance(payload, dict) else {}
     result: dict[str, Any] = {
         "received": True,
