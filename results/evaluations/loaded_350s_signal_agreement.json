@@ -1,0 +1,11 @@
+{
+  "source_file": "results/measurements/loaded_350s_ml.csv",
+  "total_samples": 360,
+  "z_quantile": 0.95,
+  "data_driven_z_cutoff": 2.6623,
+  "isolation_forest_outliers": 57,
+  "high_z_samples": 18,
+  "agreement_both": 18,
+  "isolation_forest_only": 39,
+  "high_z_only": 0
+}

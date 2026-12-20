@@ -1,0 +1,15 @@
+{
+  "source_file": "results/measurements/baseline_350s_ml.csv",
+  "total_samples": 360,
+  "outlier_samples": 82,
+  "baseline_samples": 278,
+  "outlier_ratio_pct": 22.78,
+  "peak_max_abs_zscore": 8.3994,
+  "lowest_anomaly_score": -0.2652,
+  "outlier_top_deviating_features": {
+    "avg_container_mem_pct": 33,
+    "avg_container_cpu_pct": 26,
+    "rtt_ms": 15,
+    "jitter_ms": 8
+  }
+}
